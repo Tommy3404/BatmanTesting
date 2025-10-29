@@ -3,12 +3,29 @@ const crypto = require('crypto'); // For hashing
 const path = require('path');
 const fs = require('fs');
 const app = express();
-const port = 3000;
+const port = 3001;
 
 let batSignalStatus = false; // Bat-signal is off by default
 
 // Pre-computed hash for "JimGordan"
 const VALID_HASH = crypto.createHash('sha256').update("JimGordan").digest('hex');
+
+//Toggle Batsignal Function
+function toggleBatSignal (action) {
+
+  if (action === 'ON') {
+        batSignalStatus = true;
+        res.json({ success: true, message: "The Bat-signal is now ON. Batman is on his way!" });
+    } else if (action === 'OFF') {
+        batSignalStatus = false;
+        res.json({ success: true, message: "The Bat-signal is now OFF. Gotham is safe... for now." });
+    } else {
+        res.status(400).json({ success: false, message: "Invalid action. Use 'ON' or 'OFF'." });
+    }
+
+
+}
+
 
 // Middleware to parse JSON
 app.use(express.json());
@@ -43,16 +60,20 @@ app.post('/batsignal', (req, res) => {
         return res.status(403).json({ success: false, message: "Access denied. Only Commissioner Gordon can activate the Bat-signal!" });
     }
 
+    toggleBatSignal(action)
+
     // Toggle Bat-signal
-    if (action === 'ON') {
-        batSignalStatus = true;
-        res.json({ success: true, message: "The Bat-signal is now ON. Batman is on his way!" });
-    } else if (action === 'OFF') {
-        batSignalStatus = false;
-        res.json({ success: true, message: "The Bat-signal is now OFF. Gotham is safe... for now." });
-    } else {
-        res.status(400).json({ success: false, message: "Invalid action. Use 'ON' or 'OFF'." });
-    }
+    // Finish this first
+    // if (action === 'ON') {
+    //     batSignalStatus = true;
+    //     res.json({ success: true, message: "The Bat-signal is now ON. Batman is on his way!" });
+    // } else if (action === 'OFF') {
+    //     batSignalStatus = false;
+    //     res.json({ success: true, message: "The Bat-signal is now OFF. Gotham is safe... for now." });
+    // } else {
+    //     res.status(400).json({ success: false, message: "Invalid action. Use 'ON' or 'OFF'." });
+    // }
+
 });
 
 // GET route to fetch a random Batman photo
